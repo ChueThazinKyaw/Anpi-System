@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>助けが必要な一覧｜管理者</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+</head>
+<body>
+<div class="admin-layout">
+
+    <aside class="admin-sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🛡️</div>
+      <h2>災害安否報告システム</h2>
+      <p>管理者パネル</p>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="nav-item" href="admin-dashboard.html">ダッシュボード</a>
+      <a class="nav-item" href="admin-anpi-list.html">社員安否一覧 <span class="nav-badge">2</span></a>
+      <a class="nav-item active" href="admin-help-list.html">助けが必要な一覧 <span class="nav-badge">3</span></a>
+      <a class="nav-item" href="admin-employee.html">社員管理</a>
+    </nav>
+    <div class="sidebar-footer">
+      <a class="nav-item" href="#" onclick="logout()">ログアウト</a>
+    </div>
+  </aside>
+
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <h1>助けが必要な一覧</h1>
+      <div class="admin-user-info"><span id="adminName"></span><div class="admin-avatar">A</div></div>
+    </div>
+
+    <div class="admin-content">
+      <div class="admin-card">
+
+        <!-- 緊急アラート -->
+        <div class="emergency-alert" style="margin-bottom:20px;">
+          <div class="alert-text">🚨 現在 <strong id="helpCount">0</strong> 名が助けを必要としています</div>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>社員ID</th>
+                <th>名前</th>
+                <th>部署</th>
+                <th>緊急度</th>
+                <th>状況</th>
+                <th>登録時間</th>
+                <th>詳細</th>
+              </tr>
+            </thead>
+            <tbody id="helpTableBody"></tbody>
+          </table>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/common.js"></script>
+<script>
+checkAdmin(); setHeaderUser();
+function logout() { localStorage.clear(); window.location.href = '../index.html'; }
+
+const helpData = MOCK_ANPI.filter(r => r.status === 'help');
+document.getElementById('helpCount').textContent = helpData.length;
+
+const urgencyOrder = { high: 0, mid: 1, low: 2 };
+helpData.sort((a, b) => (urgencyOrder[a.urgency] || 9) - (urgencyOrder[b.urgency] || 9));
+
+document.getElementById('helpTableBody').innerHTML = helpData.map(r => `
+  <tr>
+    <td>${r.employeeId}</td>
+    <td style="font-weight:600;">${r.name}</td>
+    <td>${r.dept}</td>
+    <td>${urgencyBadge(r.urgency)}</td>
+    <td style="font-size:0.82rem; color:#6B7280; max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+      ${r.comment || '—'}
+    </td>
+    <td style="color:#6B7280; font-size:0.82rem;">${r.time || '—'}</td>
+    <td><a class="detail-arrow" href="admin-help-detail.html">›</a></td>
+  </tr>
+`).join('');
+</script>
+</body>
+</html>

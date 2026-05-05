@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>社員管理｜管理者</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+</head>
+<body>
+<div class="admin-layout">
+
+    <aside class="admin-sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🛡️</div>
+      <h2>災害安否報告システム</h2>
+      <p>管理者パネル</p>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="nav-item" href="admin-dashboard.html">ダッシュボード</a>
+      <a class="nav-item" href="admin-anpi-list.html">社員安否一覧 <span class="nav-badge">2</span></a>
+      <a class="nav-item" href="admin-help-list.html">助けが必要な一覧 <span class="nav-badge">3</span></a>
+      <a class="nav-item active" href="admin-employee.html">社員管理</a>
+    </nav>
+    <div class="sidebar-footer">
+      <a class="nav-item" href="#" onclick="logout()">ログアウト</a>
+    </div>
+  </aside>
+
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <h1>社員管理</h1>
+      <div class="admin-user-info"><span id="adminName"></span><div class="admin-avatar">A</div></div>
+    </div>
+
+    <div class="admin-content">
+      <div class="admin-card">
+
+        <!-- 検索バー -->
+        <div class="filter-bar" style="margin-bottom:16px;">
+          <input type="text" id="searchKeyword"
+            placeholder="名前・社員IDを入力"
+            style="flex:3; min-width:200px; font-size:0.95rem; padding:10px 16px;"/>
+          <select id="searchDept" style="min-width:140px;">
+            <option value="">すべての部署</option>
+            <option>システム開発部</option>
+            <option>営業部</option>
+            <option>総務部</option>
+            <option>人事部</option>
+          </select>
+          <button class="filter-btn primary" onclick="applySearch()">🔍 検索</button>
+          <button class="filter-btn outline" onclick="resetSearch()">リセット</button>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>社員ID</th>
+                <th>名前</th>
+                <th>部署</th>
+                <th style="text-align:center;">削除</th>
+              </tr>
+            </thead>
+            <tbody id="employeeTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="pagination">
+          <span id="pageInfo"></span>
+          <div class="page-btns" id="pageBtns"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 削除確認モーダル -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal-box">
+    <div class="modal-icon">🗑️</div>
+    <h3>社員を削除しますか？</h3>
+    <p id="deleteModalMsg"></p>
+    <div class="modal-actions">
+      <button class="modal-cancel"  onclick="closeModal()">キャンセル</button>
+      <button class="modal-confirm" onclick="confirmDelete()">削除する</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="../js/common.js"></script>
+<script>
+checkAdmin(); setHeaderUser();
+function logout() { localStorage.clear(); window.location.href = '../index.html'; }
+
+// ============================================================
+// TEST MODE: 社員データ
+// ============================================================
+let EMPLOYEES = [
+  { id:'E12347', name:'田中 一郎',   dept:'総務部'         },
+  { id:'E12346', name:'鈴木 花子',   dept:'営業部'         },
+  { id:'E12345', name:'山田 太郎',   dept:'システム開発部' },
+  { id:'E12344', name:'伊藤 美咲',   dept:'人事部'         },
+  { id:'E12343', name:'佐藤 次郎',   dept:'営業部'         },
+  { id:'E12342', name:'中村 健一',   dept:'総務部'         },
+  { id:'E12341', name:'高橋 優子',   dept:'システム開発部' },
+  { id:'E12340', name:'渡辺 翔',     dept:'営業部'         },
+  { id:'E12339', name:'小林 あおい', dept:'人事部'         },
+  { id:'E12338', name:'加藤 誠',     dept:'システム開発部' },
+];
+
+// ============================================================
+// 本番用コード（Backendができたらコメントを外す）
+// ============================================================
+// async function loadEmployees() {
+//   const res  = await apiFetch('/api/employees');
+//   EMPLOYEES  = await res.json();
+//   renderTable(EMPLOYEES);
+// }
+// loadEmployees();
+
+const PAGE_SIZE = 8;
+let currentPage    = 1;
+let filteredData   = [...EMPLOYEES];
+let deleteTargetId = null;
+
+function renderTable() {
+  const start = (currentPage - 1) * PAGE_SIZE;
+  const page  = filteredData.slice(start, start + PAGE_SIZE);
+  const tbody = document.getElementById('employeeTableBody');
+
+  if (!page.length) {
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:32px;color:#6B7280;">データがありません</td></tr>';
+    renderPagination();
+    return;
+  }
+
+  tbody.innerHTML = page.map(e => `
+    <tr>
+      <td style="color:#6B7280; font-size:0.88rem;">${e.id}</td>
+      <td style="font-weight:600;">${e.name}</td>
+      <td>${e.dept}</td>
+      <td style="text-align:center;">
+        <button
+          onclick="showDeleteModal('${e.id}', '${e.name}')"
+          style="background:#FEE2E2; color:#DC2626; border:none; border-radius:6px;
+                 padding:6px 14px; font-size:0.82rem; font-weight:600;
+                 cursor:pointer; font-family:var(--font); transition:background 0.15s;"
+          onmouseover="this.style.background='#FECACA'"
+          onmouseout="this.style.background='#FEE2E2'">
+          削除
+        </button>
+      </td>
+    </tr>
+  `).join('');
+
+  renderPagination();
+}
+
+function renderPagination() {
+  const totalPages = Math.ceil(filteredData.length / PAGE_SIZE);
+  const container  = document.getElementById('pageBtns');
+  document.getElementById('pageInfo').textContent =
+    `${filteredData.length}件中 ${Math.min(PAGE_SIZE, filteredData.length)}件表示`;
+  container.innerHTML = '';
+  for (let i = 1; i <= totalPages; i++) {
+    const btn = document.createElement('button');
+    btn.className   = 'page-btn' + (i === currentPage ? ' active' : '');
+    btn.textContent = i;
+    btn.addEventListener('click', () => { currentPage = i; renderTable(); });
+    container.appendChild(btn);
+  }
+}
+
+function applySearch() {
+  const keyword = document.getElementById('searchKeyword').value.trim().toLowerCase();
+  const dept    = document.getElementById('searchDept').value;
+  filteredData  = EMPLOYEES.filter(e => {
+    const matchKeyword = !keyword || e.name.includes(keyword) || e.id.toLowerCase().includes(keyword);
+    const matchDept    = !dept    || e.dept === dept;
+    return matchKeyword && matchDept;
+  });
+  currentPage = 1;
+  renderTable();
+}
+
+function resetSearch() {
+  document.getElementById('searchKeyword').value = '';
+  document.getElementById('searchDept').value    = '';
+  filteredData = [...EMPLOYEES];
+  currentPage  = 1;
+  renderTable();
+}
+
+// 削除モーダル
+function showDeleteModal(id, name) {
+  deleteTargetId = id;
+  document.getElementById('deleteModalMsg').textContent =
+    `「${name}（${id}）」を削除してもよろしいですか？`;
+  document.getElementById('deleteModal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('deleteModal').classList.remove('show');
+  deleteTargetId = null;
+}
+
+function confirmDelete() {
+  if (!deleteTargetId) return;
+
+  // TEST MODE: 配列から削除
+  EMPLOYEES    = EMPLOYEES.filter(e => e.id !== deleteTargetId);
+  filteredData = filteredData.filter(e => e.id !== deleteTargetId);
+  closeModal();
+  renderTable();
+  showToast('削除しました');
+
+  // 本番: DELETE /api/employees/:id
+  // apiFetch(`/api/employees/${deleteTargetId}`, { method: 'DELETE' });
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// 初期表示
+renderTable();
+</script>
+</body>
+</html>

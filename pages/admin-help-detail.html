@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>助けが必要な詳細｜管理者</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+</head>
+<body class="detail-page">
+<div class="admin-layout">
+    <aside class="admin-sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🛡️</div>
+      <h2>災害安否報告システム</h2>
+      <p>管理者パネル</p>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="nav-item" href="admin-dashboard.html">ダッシュボード</a>
+      <a class="nav-item" href="admin-anpi-list.html">社員安否一覧 <span class="nav-badge">2</span></a>
+      <a class="nav-item active" href="admin-help-list.html">助けが必要な一覧 <span class="nav-badge">3</span></a>
+      <a class="nav-item" href="admin-employee.html">社員管理</a>
+    </nav>
+    <div class="sidebar-footer">
+      <a class="nav-item" href="#" onclick="logout()">ログアウト</a>
+    </div>
+  </aside>
+
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <a href="admin-anpi-list.html" style="color:var(--text-sub);text-decoration:none;font-size:0.9rem;">← 一覧に戻る</a>
+        <h1>助けが必要な詳細</h1>
+      </div>
+      <div class="admin-user-info"><span id="adminName"></span><div class="admin-avatar">A</div></div>
+    </div>
+
+    <div class="admin-content" style="max-width:700px;">
+      <div class="admin-card">
+        <!-- プロフィール -->
+        <div class="profile-card">
+          <div class="profile-avatar">👤</div>
+          <div class="profile-info">
+            <div class="name">田中 一郎</div>
+            <div class="meta">社員ID：E12347 &nbsp;|&nbsp; 総務部</div>
+          </div>
+        </div>
+
+        <div class="urgency-tag high">🚨 緊急度：高</div>
+
+        <div class="detail-row">
+          <span class="label">登録時間</span>
+          <span class="value">2025/05/20 09:41</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">現在の状況</span>
+          <span class="value">家が倒壊しており、身動きが取れません。早急な救助をお願いします。</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">場所</span>
+          <span class="value">大阪府大阪市中央区〇〇 1-2-3</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">連絡先</span>
+          <span class="value">090-1234-5678</span>
+        </div>
+
+        <!-- 添付写真 -->
+        <div class="detail-row">
+          <span class="label">添付写真</span>
+          <div class="photo-grid">
+           
+            <div class="photo-item photo-add">＋</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+<div class="toast" id="toast"></div>
+
+<script src="../js/common.js"></script>
+<script>
+checkAdmin(); setHeaderUser();
+function logout() { localStorage.clear(); window.location.href = '../index.html'; }
+function showRescueModal() { document.getElementById('rescueModal').classList.add('show'); }
+function closeModal()      { document.getElementById('rescueModal').classList.remove('show'); }
+function confirmRescue()   { closeModal(); showToast('🚑 救助チームを派遣しました'); }
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+</script>
+</body>
+</html>

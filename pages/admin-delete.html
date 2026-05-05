@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>データ削除｜管理者</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+</head>
+<body>
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <div class="sidebar-logo"><div class="logo-icon">🛡️</div><h2>災害安否報告システム</h2><p>管理者パネル</p></div>
+        <nav class="sidebar-nav">
+      <a class="nav-item" href="admin-dashboard.html">🏠 ダッシュボード</a>
+      <a class="nav-item" href="admin-anpi-list.html">社員安否一覧 <span class="nav-badge">2</span></a>
+      <a class="nav-item" href="admin-help-list.html">助けが必要な一覧 <span class="nav-badge">3</span></a>
+      <a class="nav-item" href="admin-notify.html">通知送信</a>
+      <a class="nav-item" href="admin-csv.html">CSVエクスポート</a>
+      <a class="nav-item active" href="admin-delete.html">データ削除（クリーンアップ）</a>
+      <a class="nav-item" href="admin-employee.html">社員管理</a>
+      <a class="nav-item" href="#">システム設定</a>
+      <a class="nav-item" href="#">管理者設定</a>
+    </nav>
+    <div class="sidebar-footer"><a class="nav-item" href="#" onclick="logout()"><span class="nav-icon">🚪</span> ログアウト</a></div>
+  </aside>
+
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <h1>データ削除（クリーンアップ）</h1>
+      <div class="admin-user-info"><span id="adminName"></span><div class="admin-avatar">A</div></div>
+    </div>
+
+    <div class="admin-content" style="max-width:560px;">
+      <div class="admin-card">
+
+        <!-- 警告バナー -->
+        <div class="warning-banner">
+          <span class="warn-icon">⚠️</span>
+          <div>
+            災害対応が完了した後、安否情報を削除します。<br/>
+            <strong>削除する前に必ずデータのバックアップを取ってください。</strong>
+          </div>
+        </div>
+
+        <!-- 削除対象の選択 -->
+        <div class="export-section">
+          <div class="export-label">削除対象の選択</div>
+          <select class="select-full" id="deleteTarget">
+            <option value="anpi">安否情報のみ</option>
+            <option value="all">安否情報＋ログ</option>
+          </select>
+        </div>
+
+        <!-- 期間 -->
+        <div class="export-section">
+          <div class="export-label">期間</div>
+          <div class="period-range">
+            <input type="date" id="delDateFrom" value="2025-04-01"/>
+            <span style="color:var(--text-sub);font-size:0.85rem;">〜</span>
+            <input type="date" id="delDateTo"   value="2025-04-30"/>
+          </div>
+        </div>
+
+        <!-- 削除対象データ -->
+        <div class="export-section">
+          <div class="export-label">削除対象データ</div>
+          <div class="checkbox-grid">
+            <label class="checkbox-item"><input type="checkbox" id="del-anpi"    checked/> 安否情報</label>
+            <label class="checkbox-item"><input type="checkbox" id="del-comment"       /> コメント</label>
+            <label class="checkbox-item"><input type="checkbox" id="del-photo"   checked/> 写真</label>
+            <label class="checkbox-item"><input type="checkbox" id="del-log"           /> ログ履歴</label>
+          </div>
+        </div>
+
+        <!-- バックアップ -->
+        <div class="backup-section">
+          <div class="export-label">バックアップ</div>
+          <p>削除する前にデータをCSVにバックアップします。</p>
+          <button class="backup-btn" onclick="backupCSV()">
+            📥 バックアップしてCSVをダウンロード
+          </button>
+          <div id="backupDone" style="display:none;margin-top:8px;color:#16A34A;font-size:0.82rem;font-weight:600;">
+            ✅ バックアップ完了
+          </div>
+        </div>
+
+        <!-- 削除ボタン -->
+        <button class="delete-btn" onclick="showDeleteModal()">
+          🗑️ データを削除する
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 削除確認モーダル -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal-box">
+    <div class="modal-icon">🗑️</div>
+    <h3>本当に削除しますか？</h3>
+    <p>選択した期間の安否情報を削除します。<br/>この操作は<strong>取り消せません</strong>。<br/>バックアップを取得済みか確認してください。</p>
+    <div class="modal-actions">
+      <button class="modal-cancel"  onclick="closeModal()">キャンセル</button>
+      <button class="modal-confirm" onclick="confirmDelete()">削除する</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="../js/common.js"></script>
+<script>
+checkAdmin(); setHeaderUser();
+function logout() { localStorage.clear(); window.location.href = '../index.html'; }
+
+function backupCSV() {
+  // TEST MODE: MOCK_ANPIをCSVダウンロード
+  const headers = ['社員ID','名前','部署','安否状況','緊急度','コメント','登録時間'];
+  const rows    = MOCK_ANPI.map(r => [r.employeeId, r.name, r.dept, r.status, r.urgency||'', r.comment||'', r.time||'']);
+  downloadCSV(headers, rows, `安否情報バックアップ_${new Date().toISOString().slice(0,10)}.csv`);
+  document.getElementById('backupDone').style.display = 'block';
+
+  // 本番: GET /api/csv/backup
+}
+
+function showDeleteModal() { document.getElementById('deleteModal').classList.add('show'); }
+function closeModal()      { document.getElementById('deleteModal').classList.remove('show'); }
+
+function confirmDelete() {
+  closeModal();
+  showToast('🗑️ データを削除しました');
+  // 本番: DELETE /api/anpi/cleanup { dateFrom, dateTo, targets }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+</script>
+</body>
+</html>

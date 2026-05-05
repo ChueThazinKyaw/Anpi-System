@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CSVエクスポート｜管理者</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+</head>
+<body>
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <div class="sidebar-logo"><div class="logo-icon">🛡️</div><h2>災害安否報告システム</h2><p>管理者パネル</p></div>
+        <nav class="sidebar-nav">
+      <a class="nav-item" href="admin-dashboard.html">🏠 ダッシュボード</a>
+      <a class="nav-item" href="admin-anpi-list.html">社員安否一覧 <span class="nav-badge">2</span></a>
+      <a class="nav-item" href="admin-help-list.html">助けが必要な一覧 <span class="nav-badge">3</span></a>
+      <a class="nav-item" href="admin-notify.html">通知送信</a>
+      <a class="nav-item active" href="admin-csv.html">CSVエクスポート</a>
+      <a class="nav-item" href="admin-delete.html">データ削除（クリーンアップ）</a>
+      <a class="nav-item" href="admin-employee.html">社員管理</a>
+      <a class="nav-item" href="#">システム設定</a>
+      <a class="nav-item" href="#">管理者設定</a>
+    </nav>
+    <div class="sidebar-footer"><a class="nav-item" href="#" onclick="logout()"><span class="nav-icon">🚪</span> ログアウト</a></div>
+  </aside>
+
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <h1>CSVエクスポート</h1>
+      <div class="admin-user-info"><span id="adminName"></span><div class="admin-avatar">A</div></div>
+    </div>
+
+    <div class="admin-content" style="max-width:560px;">
+      <div class="admin-card">
+
+        <!-- 出力対象 -->
+        <div class="export-section">
+          <div class="export-label">出力対象</div>
+          <select class="select-full" id="exportTarget">
+            <option value="all">全てのデータ</option>
+            <option value="help">助けが必要のみ</option>
+            <option value="safe">無事のみ</option>
+            <option value="unknown">未回答のみ</option>
+          </select>
+        </div>
+
+        <!-- 部署 -->
+        <div class="export-section">
+          <div class="export-label">部署</div>
+          <div style="display:flex;gap:8px;">
+            <select class="select-full" id="exportDept">
+              <option value="">すべての部署</option>
+              <option>システム開発部</option>
+              <option>営業部</option>
+              <option>総務部</option>
+              <option>人事部</option>
+            </select>
+            <select class="select-full" id="exportSort">
+              <option>登録時間↓</option>
+              <option>登録時間↑</option>
+              <option>名前順</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 期間 -->
+        <div class="export-section">
+          <div class="export-label">期間</div>
+          <div class="date-range">
+            <input type="date" id="dateFrom" value="2025-04-20"/>
+            <span>〜</span>
+            <input type="date" id="dateTo"   value="2025-04-20"/>
+          </div>
+        </div>
+
+        <!-- 出力項目 -->
+        <div class="export-section">
+          <div class="export-label">出力項目</div>
+          <div class="checkbox-grid">
+            <label class="checkbox-item"><input type="checkbox" id="col-id"      checked/> 社員ID</label>
+            <label class="checkbox-item"><input type="checkbox" id="col-name"    checked/> 名前</label>
+            <label class="checkbox-item"><input type="checkbox" id="col-dept"    checked/> 部署</label>
+            <label class="checkbox-item"><input type="checkbox" id="col-status"  checked/> 安否状況</label>
+            <label class="checkbox-item"><input type="checkbox" id="col-urgency" checked/> 緊急度</label>
+            <label class="checkbox-item"><input type="checkbox" id="col-comment" checked/> 詳細コメント</label>
+            <label class="checkbox-item"><input type="checkbox" id="col-time"    checked/> 登録時間</label>
+            <label class="checkbox-item"><input type="checkbox" id="col-contact"        /> 連絡先</label>
+          </div>
+        </div>
+
+        <button class="download-btn" onclick="exportCSV()">
+          📥 CSVをダウンロード
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="../js/common.js"></script>
+<script>
+checkAdmin(); setHeaderUser();
+function logout() { localStorage.clear(); window.location.href = '../index.html'; }
+
+function exportCSV() {
+  // 選択された列だけヘッダーを作る
+  const colMap = [
+    { id:'col-id',      key:'employeeId', label:'社員ID'     },
+    { id:'col-name',    key:'name',       label:'名前'       },
+    { id:'col-dept',    key:'dept',       label:'部署'       },
+    { id:'col-status',  key:'status',     label:'安否状況'   },
+    { id:'col-urgency', key:'urgency',    label:'緊急度'     },
+    { id:'col-comment', key:'comment',    label:'詳細コメント'},
+    { id:'col-time',    key:'time',       label:'登録時間'   },
+    { id:'col-contact', key:'contact',    label:'連絡先'     },
+  ];
+
+  const selected = colMap.filter(c => document.getElementById(c.id).checked);
+  const headers  = selected.map(c => c.label);
+
+  // MOCK_ANPIをフィルター
+  const target = document.getElementById('exportTarget').value;
+  const dept   = document.getElementById('exportDept').value;
+  let data = [...MOCK_ANPI];
+  if (target !== 'all') data = data.filter(r => r.status === target);
+  if (dept)             data = data.filter(r => r.dept === dept);
+
+  const rows = data.map(r => selected.map(c => r[c.key] || ''));
+  downloadCSV(headers, rows, `安否報告一覧_${new Date().toISOString().slice(0,10)}.csv`);
+  showToast('✅ CSVをダウンロードしました');
+
+  // ============================================================
+  // 本番用コード（Backendができたらコメントを外す）
+  // ============================================================
+  // const params = new URLSearchParams({ target, dept, dateFrom, dateTo });
+  // window.location.href = `/api/csv/export?${params}`;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+</script>
+</body>
+</html>

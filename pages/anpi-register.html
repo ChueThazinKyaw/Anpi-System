@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>安否登録｜災害安否報告システム</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+</head>
+<body class="anpi-register-page">
+<div class="mobile-wrap">
+  <header class="app-header">
+    <button class="header-icon-btn"></button>
+    <div class="logo">🛡️ 災害安否報告システム</div>
+    <button class="header-icon-btn"></button>
+  </header>
+  <div class="main-content">
+    <p class="page-title">安否登録</p>
+    <p class="page-sub">現在のご自身の安否状況を選択してください。</p>
+    <div class="alert-banner danger">
+      ⚠️ 大地震が発生しています。ご自身の安否状況を至急登録してください。
+    </div>
+    <div class="big-btn-group">
+      <button class="big-anpi-btn danger" id="needHelpBtn">
+        <span class="emoji"></span>
+        <div class="btn-texts">
+          <div class="main">助けが必要<br/><span style="font-size:0.85rem;">(Need Help)</span></div>
+          <div class="sub">支援が必要な方はこちら</div>
+        </div>
+      </button>
+      <button class="big-anpi-btn safe" id="safeBtn">
+        <span class="emoji"></span>
+        <div class="btn-texts">
+          <div class="main">無事<br/><span style="font-size:0.85rem;">(I'm Safe)</span></div>
+          <div class="sub">問題ありません</div>
+        </div>
+      </button>
+    </div>
+    <p class="register-note">※ 登録は1回のみです。状況が変わった場合は管理者にご連絡ください。</p>
+  </div>
+</div>
+<script src="../js/common.js"></script>
+<script src="../js/anpi-register.js"></script>
+</body>
+</html>

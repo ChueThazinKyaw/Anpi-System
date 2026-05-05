@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>登録完了｜災害安否報告システム</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+</head>
+<body>
+<div class="mobile-wrap">
+  <div class="success-page">
+    <div class="success-circle" id="successCircle">✔</div>
+    <h1 class="success-title">ご回答ありがとう<br/>ございました</h1>
+    <p class="success-sub">あなたの安否情報を受け付けました。</p>
+    <div class="register-summary">
+      <div class="row"><span class="key">安否状況</span><span class="val" id="summaryStatus">—</span></div>
+      <div class="row" id="urgencyRow" style="display:none;"><span class="key">緊急度</span><span class="val" id="summaryUrgency">—</span></div>
+      <div class="row" id="commentRow" style="display:none;"><span class="key">コメント</span><span class="val" id="summaryComment" style="font-size:0.82rem;max-width:180px;text-align:right;">—</span></div>
+      <div class="row"><span class="key">登録日時</span><span class="val" id="summaryTime">—</span></div>
+    </div>
+    <div class="info-note">ℹ️ ご協力ありがとうございます。引き続き、安全の確保を最優先に行動してください。</div>
+    <button class="btn btn-primary" id="backBtn" style="width:100%;max-width:350px;">トップ画面に戻る</button>
+  </div>
+</div>
+<script src="../js/common.js"></script>
+<script src="../js/anpi-complete.js"></script>
+</body>
+</html>

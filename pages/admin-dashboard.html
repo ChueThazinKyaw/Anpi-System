@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ダッシュボード｜管理者</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+</head>
+<body>
+<div class="admin-layout">
+    <aside class="admin-sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🛡️</div>
+      <h2>災害安否報告システム</h2>
+      <p>管理者パネル</p>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="nav-item active" href="admin-dashboard.html">ダッシュボード</a>
+      <a class="nav-item" href="admin-anpi-list.html">社員安否一覧 <span class="nav-badge">2</span></a>
+      <a class="nav-item" href="admin-help-list.html">助けが必要な一覧 <span class="nav-badge">3</span></a>
+      <a class="nav-item" href="admin-employee.html">社員管理</a>
+    </nav>
+    <div class="sidebar-footer">
+      <a class="nav-item" href="#" onclick="logout()">ログアウト</a>
+    </div>
+  </aside>
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <h1>ダッシュボード</h1>
+      <div class="admin-user-info">
+        <span id="adminName"></span>
+        <div class="admin-avatar">A</div>
+      </div>
+    </div>
+    <div class="admin-content">
+      <div class="emergency-alert">
+        <div class="alert-text">🚨 緊急対応が必要です！ 助けが必要な人が<span id="statHigh">0</span>名います。</div>
+        <button class="alert-check-btn" onclick="window.location.href='admin-anpi-list.html'">詳細を確認</button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-num" id="statTotal">0</div><div class="stat-sub">総社員数</div></div>
+        <div class="stat-card success"><div class="stat-icon">✅</div><div class="stat-num" id="statSafe">0</div><div class="stat-sub">回答済み</div><div class="stat-pct" id="statSafePct" style="color:#16A34A;"></div></div>
+        <div class="stat-card warning"><div class="stat-icon">❓</div><div class="stat-num" id="statUnknown">0</div><div class="stat-sub">未回答</div></div>
+        <div class="stat-card danger"><div class="stat-icon">🚨</div><div class="stat-num" id="statHelp">0</div><div class="stat-sub">助けが必要</div></div>
+      </div>
+      <div class="dashboard-grid">
+        <div class="admin-card">
+          <div class="admin-card-title">部署別の安否状況</div>
+          <table class="dept-table">
+            <thead><tr><th>部署名</th><th>総社員</th><th>回答済</th><th>未回答</th><th>助けが必要</th></tr></thead>
+            <tbody id="deptTable"></tbody>
+          </table>
+        </div>
+        <div class="admin-card">
+          <div class="admin-card-title">最近の助けが必要な報告<a class="see-all-link" href="admin-anpi-list.html">すべて見る ›</a></div>
+          <div id="helpList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="../js/common.js"></script>
+<script src="../js/admin-dashboard.js"></script>
+</body>
+</html>

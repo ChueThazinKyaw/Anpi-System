@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>社員安否一覧｜管理者</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+</head>
+<body>
+<div class="admin-layout">
+
+  <!-- Sidebar -->
+    <aside class="admin-sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🛡️</div>
+      <h2>災害安否報告システム</h2>
+      <p>管理者パネル</p>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="nav-item" href="admin-dashboard.html">ダッシュボード</a>
+      <a class="nav-item active" href="admin-anpi-list.html">社員安否一覧 <span class="nav-badge">2</span></a>
+      <a class="nav-item" href="admin-help-list.html">助けが必要な一覧 <span class="nav-badge">3</span></a>
+      <a class="nav-item" href="admin-employee.html">社員管理</a>
+    </nav>
+    <div class="sidebar-footer">
+      <a class="nav-item" href="#" onclick="logout()">ログアウト</a>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <h1>社員安否一覧</h1>
+      <div class="admin-user-info"><span id="adminName"></span><div class="admin-avatar">A</div></div>
+    </div>
+
+    <div class="admin-content">
+      <div class="admin-card">
+
+        <!-- フィルターバー（緊急度なし・検索バー大きく） -->
+        <div class="filter-bar" style="align-items:center;">
+          <select id="filterDept" style="min-width:140px;">
+            <option value="">すべての部署</option>
+            <option>システム開発部</option>
+            <option>営業部</option>
+            <option>総務部</option>
+            <option>人事部</option>
+          </select>
+          <select id="filterStatus" style="min-width:120px;">
+            <option value="">すべて</option>
+            <option value="safe">無事</option>
+            <option value="help">助けが必要</option>
+            <option value="unknown">未回答</option>
+          </select>
+          <!-- 検索バー：flex:3 で広く -->
+          <input type="text" id="filterKeyword"
+            placeholder="名前・社員IDを入力"
+            style="flex:3; min-width:200px; font-size:0.95rem; padding:10px 16px;"/>
+          <button class="filter-btn primary" onclick="applyFilter()">🔍 検索</button>
+          <button class="filter-btn outline" onclick="resetFilter()">リセット</button>
+          <button class="filter-btn csv" onclick="exportCSV()">📥 CSV出力</button>
+        </div>
+
+        <label style="display:flex;align-items:center;gap:6px;font-size:0.85rem;margin-bottom:14px;cursor:pointer;">
+          <input type="checkbox" id="showUnknown"/> 未回答のみ表示
+        </label>
+
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>社員ID</th>
+                <th>名前</th>
+                <th>部署</th>
+                <th>安否状況</th>
+                <th>登録時間</th>
+                <th>詳細</th>
+              </tr>
+            </thead>
+            <tbody id="anpiTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="pagination">
+          <span id="pageInfo"></span>
+          <div class="page-btns" id="pageBtns"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/common.js"></script>
+<script src="../js/admin-anpi-list.js"></script>
+</body>
+</html>

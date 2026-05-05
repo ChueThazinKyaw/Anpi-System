@@ -1,0 +1,139 @@
+/* ============================================================
+   admin-login.css — 管理者ログイン画面のスタイル
+   ============================================================ */
+
+/* ===== PAGE WRAPPER ===== */
+.admin-login-page {
+  min-height: 100vh;
+  background: #0F172A;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.admin-login-container {
+  width: 100%;
+  max-width: 380px;
+}
+
+/* ===== LOGO SECTION ===== */
+.admin-logo {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.admin-logo .shield-icon {
+  width: 72px;
+  height: 72px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  margin: 0 auto 14px;
+  border: 2px solid rgba(255, 255, 255, 0.15);
+}
+
+.admin-logo h1 {
+  color: #ffffff;
+  font-size: 1.2rem;
+  font-weight: 900;
+  margin-bottom: 4px;
+}
+
+.admin-logo p {
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+}
+
+/* ===== CARD ===== */
+.admin-login-card {
+  background: #1E293B;
+  border-radius: 20px;
+  padding: 28px 24px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* ===== REMEMBER ME ===== */
+.remember-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.83rem;
+  cursor: pointer;
+}
+
+.remember-label input[type="checkbox"] {
+  accent-color: #DC2626;
+}
+
+/* ===== SUBMIT BUTTON ===== */
+.btn-admin-login {
+  width: 100%;
+  background: #DC2626;
+  color: #ffffff;
+  font-size: 1rem;
+  padding: 14px;
+  border-radius: 10px;
+  margin-top: 4px;
+  border: none;
+  font-family: var(--font);
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s, transform 0.1s;
+}
+
+.btn-admin-login:hover  { background: #B91C1C; }
+.btn-admin-login:active { transform: scale(0.98); }
+.btn-admin-login:disabled { background: #6B7280; cursor: not-allowed; }
+
+/* ===== FORGOT LINK ===== */
+.forgot-wrap {
+  text-align: center;
+  margin-top: 14px;
+}
+
+.forgot-link-admin {
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 0.83rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.forgot-link-admin:hover {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+/* ===== TEST MODE BOX ===== */
+.test-mode-box {
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin-top: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.test-mode-box .test-label {
+  color: rgba(255, 255, 255, 0.35);
+  font-size: 0.75rem;
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.test-mode-box .test-info {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+.test-mode-box .test-info strong {
+  color: #ffffff;
+}

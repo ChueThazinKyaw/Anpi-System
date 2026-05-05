@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>管理者ログイン｜災害安否報告システム</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link rel="stylesheet" href="../css/admin-login.css"/>
+</head>
+<body>
+
+<div class="admin-login-page">
+  <div class="admin-login-container">
+
+    <!-- ロゴ -->
+    <div class="admin-logo">
+      <div class="shield-icon">🛡️</div>
+      <h1>災害安否報告システム</h1>
+      <p>Admin Login</p>
+    </div>
+
+    <!-- カード -->
+    <div class="admin-login-card">
+
+      <!-- IDを保存する -->
+      <label class="remember-label">
+        <input type="checkbox" id="rememberMe"/>
+        IDを保存する
+      </label>
+
+      <!-- フォーム -->
+      <form id="adminLoginForm" novalidate>
+
+        <div class="form-group">
+          <label>管理者ID</label>
+          <div class="input-wrap">
+            <span class="input-icon"></span>
+            <input type="text" id="adminId" placeholder="管理者IDを入力してください"/>
+          </div>
+          <span class="error-msg" id="adminId-error"></span>
+        </div>
+
+        <div class="form-group">
+          <label>パスワード</label>
+          <div class="input-wrap">
+            <span class="input-icon"></span>
+            <input type="password" id="adminPassword" placeholder="パスワードを入力"/>
+            <button type="button" class="toggle-pw" id="togglePw">👁</button>
+          </div>
+          <span class="error-msg" id="adminPassword-error"></span>
+        </div>
+
+        <div class="alert-banner danger" id="loginError" style="display:none; margin-bottom:14px;">
+          ⚠️ 管理者IDまたはパスワードが正しくありません。
+        </div>
+
+        <button type="submit" class="btn-admin-login" id="submitBtn">
+          <span id="btnText">ログイン</span>
+          <span id="btnLoader" style="display:none;">確認中...</span>
+        </button>
+
+      </form>
+
+      <!-- パスワードを忘れた -->
+      <div class="forgot-wrap">
+        <span class="forgot-link-admin" id="forgotLink">パスワードをお忘れの方はこちら</span>
+      </div>
+
+    </div>
+
+    
+
+  </div>
+</div>
+
+<script src="../js/common.js"></script>
+<script src="../js/admin-login.js"></script>
+</body>
+</html>

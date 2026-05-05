@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>助けが必要｜災害安否報告システム</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+</head>
+<body class="need-help-page">
+<div class="mobile-wrap">
+  <header class="app-header">
+    <button class="header-icon-btn" onclick="history.back()"></button>
+    <div class="logo">🛡️ 災害安否報告システム</div>
+    <button class="header-icon-btn"></button>
+  </header>
+  <div class="main-content">
+    <button class="back-btn" onclick="history.back()">← 戻る</button>
+    <p class="section-title">助けが必要</p>
+    <p class="section-sub">状況の詳細を入力してください。</p>
+    <form id="needHelpForm" novalidate>
+      <div style="margin-bottom:20px;">
+        <div class="field-label">緊急度 <span class="required">必須</span></div>
+        <label class="urgency-option high selected" id="opt-high">
+          <input type="radio" name="urgency" value="high" checked/>
+          <div class="urgency-label">
+            <div class="urgency-dot selected-dot" id="dot-high"></div>
+            <div><div class="urgency-title">緊急（高）</div><div class="urgency-sub">すぐに助けが必要です</div></div>
+          </div>
+          <span style="font-size:1.2rem;">❗</span>
+        </label>
+        <label class="urgency-option mid" id="opt-mid">
+          <input type="radio" name="urgency" value="mid"/>
+          <div class="urgency-label">
+            <div class="urgency-dot" id="dot-mid"></div>
+            <div><div class="urgency-title">中</div><div class="urgency-sub">状況により助けが必要です</div></div>
+          </div>
+          <span style="font-size:1.2rem;color:#D97706;">⚠️</span>
+        </label>
+        <label class="urgency-option low" id="opt-low">
+          <input type="radio" name="urgency" value="low"/>
+          <div class="urgency-label">
+            <div class="urgency-dot" id="dot-low"></div>
+            <div><div class="urgency-title">低</div><div class="urgency-sub">しばらくは大丈夫です</div></div>
+          </div>
+          <span style="font-size:1.2rem;color:#CA8A04;">⚠️</span>
+        </label>
+        <span class="error-msg" id="urgency-error"></span>
+      </div>
+      <div style="margin-bottom:20px;">
+        <div class="field-label">状況の詳細 <span class="optional">任意</span></div>
+        <textarea class="light" id="detailComment" rows="4" placeholder="現在の状況を入力してください" maxlength="300"></textarea>
+        <div class="char-count"><span id="charCount">0</span>/300</div>
+      </div>
+      <div style="margin-bottom:24px;">
+        <div class="field-label">写真の添付 <span class="optional">任意</span></div>
+        <div class="photo-upload-area" id="photoArea">
+          <div class="camera-icon">📷</div>
+          <div class="upload-text">写真を追加</div>
+          <div class="upload-hint">（最大5枚まで）</div>
+        </div>
+        <input type="file" id="photoInput" accept="image/*" multiple style="display:none;"/>
+        <div id="photoPreview" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;"></div>
+      </div>
+      <button type="submit" class="btn btn-danger" style="margin-bottom:12px;">投稿する</button>
+      <button type="button" class="btn btn-outline" onclick="history.back()">キャンセル</button>
+    </form>
+  </div>
+</div>
+<script src="../js/common.js"></script>
+<script src="../js/need-help.js"></script>
+</body>
+</html>

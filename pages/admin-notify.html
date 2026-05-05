@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>通知送信｜管理者</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+</head>
+<body>
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <div class="sidebar-logo"><div class="logo-icon">🛡️</div><h2>災害安否報告システム</h2><p>管理者パネル</p></div>
+        <nav class="sidebar-nav">
+      <a class="nav-item" href="admin-dashboard.html">ダッシュボード</a>
+      <a class="nav-item" href="admin-anpi-list.html">社員安否一覧 <span class="nav-badge">2</span></a>
+      <a class="nav-item" href="admin-help-list.html">助けが必要な一覧 <span class="nav-badge">3</span></a>
+      <a class="nav-item active" href="admin-notify.html">通知送信</a>
+      <a class="nav-item" href="admin-csv.html">CSVエクスポート</a>
+      <a class="nav-item" href="admin-delete.html">データ削除（クリーンアップ）</a>
+      <a class="nav-item" href="admin-employee.html">社員管理</a>
+      <a class="nav-item" href="#">システム設定</a>
+      <a class="nav-item" href="#">管理者設定</a>
+    </nav>
+    <div class="sidebar-footer"><a class="nav-item" href="#" onclick="logout()"><span class="nav-icon">🚪</span> ログアウト</a></div>
+  </aside>
+
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <h1>通知送信</h1>
+      <div class="admin-user-info"><span id="adminName"></span><div class="admin-avatar">A</div></div>
+    </div>
+
+    <div class="admin-content" style="max-width:600px;">
+      <div class="admin-card">
+        <div class="card-title" style="font-size:1rem;font-weight:700;color:var(--text-main);margin-bottom:20px;">通知送信</div>
+
+        <!-- 送信先 -->
+        <div style="margin-bottom:20px;">
+          <div class="export-label">送信先の選択</div>
+          <div class="radio-group">
+            <label class="radio-option selected" id="opt-all">
+              <input type="radio" name="target" value="all" checked onchange="onTargetChange(this)"/>
+              全社員に送信
+            </label>
+            <label class="radio-option" id="opt-unknown">
+              <input type="radio" name="target" value="unknown" onchange="onTargetChange(this)"/>
+              未回答のみに送信
+            </label>
+            <label class="radio-option" id="opt-dept">
+              <input type="radio" name="target" value="dept" onchange="onTargetChange(this)"/>
+              部署を選択して送信
+            </label>
+          </div>
+          <!-- 部署選択（部署選択時のみ表示）-->
+          <div class="dept-select-wrap" id="deptSelectWrap" style="display:none;">
+            <select class="select-full" id="targetDept">
+              <option value="">部署を選択してください</option>
+              <option>システム開発部</option>
+              <option>営業部</option>
+              <option>総務部</option>
+              <option>人事部</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- メッセージ内容 -->
+        <div style="margin-bottom:20px;">
+          <div class="export-label">メッセージ内容</div>
+          <textarea class="message-textarea" id="messageText" maxlength="200"
+            placeholder="地震が発生しました。&#10;安否登録をお願いいたします。">地震が発生しました。
+安否登録をお願いいたします。</textarea>
+          <div style="text-align:right;font-size:0.75rem;color:var(--text-sub);margin-top:4px;">
+            <span id="msgCount">0</span>/200
+          </div>
+        </div>
+
+        <!-- 送信方法 -->
+        <div style="margin-bottom:24px;">
+          <div class="export-label">送信方法</div>
+          <div class="send-method">
+            <label class="check-option">
+              <input type="checkbox" checked id="methodPush"/> プッシュ通知（アプリ）
+            </label>
+            <label class="check-option">
+              <input type="checkbox" id="methodMail"/> メール
+            </label>
+          </div>
+        </div>
+
+        <button class="download-btn" style="background:#DC2626;" onclick="sendNotify()">
+          📢 送信する
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 送信確認モーダル -->
+<div class="modal-overlay" id="sendModal">
+  <div class="modal-box">
+    <div class="modal-icon">📢</div>
+    <h3>通知を送信しますか？</h3>
+    <p id="sendModalMsg">全社員に通知を送信します。</p>
+    <div class="modal-actions">
+      <button class="modal-cancel"  onclick="closeModal()">キャンセル</button>
+      <button class="modal-confirm" onclick="confirmSend()">送信する</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="../js/common.js"></script>
+<script>
+checkAdmin(); setHeaderUser();
+function logout() { localStorage.clear(); window.location.href = '../index.html'; }
+
+// 文字数カウント
+const msgEl = document.getElementById('messageText');
+function updateCount() { document.getElementById('msgCount').textContent = msgEl.value.length; }
+msgEl.addEventListener('input', updateCount);
+updateCount();
+
+// 送信先ラジオ切り替え
+function onTargetChange(el) {
+  ['all','unknown','dept'].forEach(v => {
+    document.getElementById('opt-' + v).classList.remove('selected');
+  });
+  el.closest('.radio-option').classList.add('selected');
+  document.getElementById('deptSelectWrap').style.display = el.value === 'dept' ? 'block' : 'none';
+}
+
+function sendNotify() {
+  const target = document.querySelector('input[name=target]:checked').value;
+  const targetLabel = { all:'全社員', unknown:'未回答の社員', dept:'選択部署の社員' }[target];
+  document.getElementById('sendModalMsg').textContent = `${targetLabel}に通知を送信します。`;
+  document.getElementById('sendModal').classList.add('show');
+}
+function closeModal() { document.getElementById('sendModal').classList.remove('show'); }
+function confirmSend() {
+  closeModal();
+  showToast('✅ 通知を送信しました');
+  // 本番: POST /api/notify { target, message, methods }
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+</script>
+</body>
+</html>
